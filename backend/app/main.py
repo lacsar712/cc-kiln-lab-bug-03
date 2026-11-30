@@ -193,6 +193,37 @@ def api_工艺列表():
     return jsonify(工艺服.列表())
 
 
+@app.get("/api/工艺/卡片")
+def api_工艺卡片():
+    err = _护()
+    if err:
+        return err
+    return jsonify(报表服.工艺卡片())
+
+
+@app.get("/api/工艺/<cid>")
+def api_工艺详情(cid: str):
+    err = _护()
+    if err:
+        return err
+    row = 工艺服.详情(cid)
+    if not row:
+        return jsonify({"错误": "不存在"}), 404
+    判 = 硬度尺服.判达标(float(row["升温斜率"]))
+    return jsonify(
+        {
+            **row,
+            "斜率量纲": 判["斜率量纲"],
+            "工艺量纲": 判["工艺量纲"],
+            "折合斜率": 判["折合斜率"],
+            "斜率门槛": 判["斜率门槛"],
+            "达标灯": 判["达标灯"],
+            "斜率过": 判["斜率过"],
+            "比较函数": 判["比较函数"],
+        }
+    )
+
+
 @app.post("/api/工艺")
 def api_工艺新建():
     err = _护()
@@ -343,6 +374,22 @@ def api_夹具峰值():
     if err:
         return err
     return jsonify(夹具服.造峰值不足())
+
+
+@app.post("/api/夹具/过陡斜率")
+def api_夹具过陡():
+    err = _护()
+    if err:
+        return err
+    return jsonify(夹具服.造过陡斜率())
+
+
+@app.get("/api/斜率回读")
+def api_斜率回读():
+    err = _护()
+    if err:
+        return err
+    return jsonify(说明服.斜率回读())
 
 
 

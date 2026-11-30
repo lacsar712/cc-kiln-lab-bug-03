@@ -50,3 +50,15 @@ def 造峰值不足() -> dict:
         return {"结果": "未拦住", "错误": None}
     except ValueError as exc:
         return {"结果": "已拦住", "错误": str(exc)}
+
+
+def 造过陡斜率() -> dict:
+    """夹具意图：每分钟升温斜率折合小时量纲后过陡，工艺应拒建。"""
+    data = _读("入窑样例_过陡斜率.json")
+    if not 坯批服.详情(data["坯批编号"]):
+        坯批服.新建(data["坯批"])
+    try:
+        工艺服.新建(data["工艺"])
+        return {"结果": "未拦住", "错误": None, "工艺": data["工艺"]}
+    except ValueError as exc:
+        return {"结果": "已拦住", "错误": str(exc), "工艺": data["工艺"]}

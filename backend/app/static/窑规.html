@@ -37,8 +37,9 @@ async function boot() {
   const app = document.getElementById("app");
   const msg = el("p");
   const box = el("div");
+  const 回读 = el("pre", { className: "card" });
   async function reload() {
-    const rows = await api("/api/窑规");
+    const [rows, 斜] = await Promise.all([api("/api/窑规"), api("/api/斜率回读")]);
     box.innerHTML="";
     box.append(table(["键","值","说明","操作"], rows.map((r)=>[
       r.键, r.值, r.说明,
@@ -51,9 +52,13 @@ async function boot() {
         }catch(e){ msg.className="err"; msg.textContent=e.message; }
       }})
     ])));
+    回读.textContent = JSON.stringify({
+      读集合: 斜.读集合, 量纲: 斜.量纲, 工艺量纲: 斜.工艺量纲,
+      旧读轨: 斜.旧读轨, 错比影: 斜.错比影, 归档: 斜.归档, 旁注: 斜.页面旁注,
+    }, null, 2);
   }
   app.innerHTML="";
-  app.append(el("h2",{text:"窑规门槛"}), el("p",{className:"hint", text:"峰值、色差、硬度、窑位互斥、旁路禁贯验等开关。"}), msg, box);
+  app.append(el("h2",{text:"窑规门槛"}), el("p",{className:"hint", text:"峰值、色差、硬度、升温斜率（℃/小时）、窑位互斥、旁路禁贯验等开关。"}), msg, box, el("h2",{text:"斜率读集合旁注"}), 回读);
   await reload();
 }
 boot().catch((e)=>{document.getElementById("app").textContent=e.message;});

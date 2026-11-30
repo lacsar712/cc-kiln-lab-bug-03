@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from app.db import 连接, 初始化库
+from app.services import 硬度尺 as 硬度尺服
+from app.services import 说明 as 说明服
 
 
 def 水位() -> dict:
@@ -16,6 +18,8 @@ def 水位() -> dict:
         已出 = _c("SELECT COUNT(*) FROM 出窑检")
         待装 = _c("SELECT COUNT(*) FROM 坯批 WHERE 状态='待装'")
         启用工艺 = _c("SELECT COUNT(*) FROM 工艺曲线 WHERE 状态='启用'")
+        斜读 = 说明服.斜率回读()
+        斜率错比 = bool(斜读["错比影"])
         窑位行 = conn.execute(
             "SELECT 窑位, COUNT(*) AS 数 FROM 入窑批 "
             "WHERE 状态 IN ('在窑','待检') GROUP BY 窑位"
@@ -27,7 +31,11 @@ def 水位() -> dict:
             "已出窑检": 已出,
             "启用工艺": 启用工艺,
             "窑位占用": [dict(r) for r in 窑位行],
-            "齐套灯": "绿" if 旁路 == 0 else "琥珀",
+            # 错比影与旁路待处置任一存在都不亮绿
+            "齐套灯": "绿" if (旁路 == 0 and not 斜率错比) else "琥珀",
+            "斜率错比": 斜率错比,
+            "斜率读集合": 斜读["读集合"],
+            "斜率量纲": 斜读["量纲"],
         }
     finally:
         conn.close()

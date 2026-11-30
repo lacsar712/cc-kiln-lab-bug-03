@@ -68,6 +68,12 @@ async function boot() {
       msg.className = r.结果==="已拦住" ? "okmsg" : "err";
       msg.textContent = `${r.结果}: ${r.错误||""}`;
     }}),
+    el("button", { className: "btn", text: "夹具·过陡斜率", onclick: async ()=>{
+      const r = await api("/api/夹具/过陡斜率",{method:"POST",body:"{}"});
+      msg.className = r.结果==="已拦住" ? "okmsg" : "err";
+      msg.textContent = `${r.结果}: ${r.错误||""}`;
+      reload();
+    }}),
   ]);
   app.innerHTML="";
   app.append(el("h2",{text:"入窑装载"}), form,

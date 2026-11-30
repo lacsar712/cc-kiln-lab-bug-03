@@ -46,10 +46,18 @@ async function boot() {
     el("label", {}, ["备注", el("input", { id: "备注" })]),
   ]);
   const box = el("div");
+  const 旁注 = el("pre", { className: "card" });
   async function reload() {
-    const rows = await api("/api/旁路");
+    const [rows, 斜] = await Promise.all([api("/api/旁路"), api("/api/斜率回读")]);
     box.innerHTML="";
-    box.append(table(["编号","入窑","原因","状态","入匣于"], rows.map((r)=>[r.编号,r.入窑编号,r.原因,chip(r.状态),r.入匣于])));
+    box.append(table(["编号","入窑","原因","状态","入匣于","色差比较"], rows.map((r)=>[
+      r.编号, r.入窑编号, r.原因, chip(r.状态), r.入匣于,
+      el("span", { className: "hint", text: `色差≤2.5 才可贯验；备注 ${r.备注 || "—"}` }),
+    ])));
+    旁注.textContent = JSON.stringify({
+      匣底旁注: 斜.页面旁注, 量纲: 斜.量纲, 读集合: 斜.读集合,
+      错比影: 斜.错比影, 归档: 斜.归档,
+    }, null, 2);
   }
   app.innerHTML="";
   app.append(el("h2",{text:"裂窑旁路匣"}), form,
@@ -66,7 +74,7 @@ async function boot() {
         try{ await api("/api/夹具/色差旁路",{method:"POST",body:"{}"}); msg.className="okmsg"; msg.textContent="夹具旁路完成"; reload(); }
         catch(e){ msg.className="err"; msg.textContent=e.message; }
       }}),
-    ]), msg, box);
+    ]), msg, 旁注, box);
   await reload();
 }
 boot().catch((e)=>{document.getElementById("app").textContent=e.message;});
